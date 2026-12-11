@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Repara Cerca | Red Distrital de Talleres Inteligentes</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Cabecera Principal (30% Azul Marino Profundo) -->
+  <header class="topbar" role="banner">
+    <div class="topbar-container">
+      <div class="brand-logo" tabindex="0">
+        REPARA<span>CERCA</span>
+      </div>
+      <nav class="segment-nav" role="tablist" aria-label="Vistas de la plataforma">
+        <button 
+          class="nav-btn active" 
+          role="tab" 
+          aria-selected="true" 
+          aria-controls="vista-1" 
+          data-target="vista-1">
+          1. Realizar Reserva
+        </button>
+        <button 
+          class="nav-btn" 
+          role="tab" 
+          aria-selected="false" 
+          aria-controls="vista-2" 
+          data-target="vista-2">
+          2. Presupuesto IA
+        </button>
+        <button 
+          class="nav-btn" 
+          role="tab" 
+          aria-selected="false" 
+          aria-controls="vista-3" 
+          data-target="vista-3">
+          3. Escáner de Objeto
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Contenedor Principal (60% Blanco Hueso) -->
+  <main class="main-container">
+
+    <!-- =========================================================
+         SEGMENTO 1: REALIZAR RESERVA BAJO CONDICIONES
+    ========================================================== -->
+    <section id="vista-1" class="view-section active" role="tabpanel">
+      <div class="section-header">
+        <div>
+          <h1>Realizar reserva</h1>
+          <p class="subtitle">Filtra talleres distritales certificados por especialidad, disponibilidad horaria y reconocimiento visual.</p>
+        </div>
+        <button type="button" id="btn-open-delegate" class="btn-outline-navy">
+          + Asignar recojo / responsable a otra persona
+        </button>
+      </div>
+
+      <!-- Banner dinámico de responsabilidad delegada -->
+      <div id="delegate-banner" class="delegate-banner hidden" role="status">
+        <div class="delegate-info">
+          <span class="badge-emerald">Responsable asignado</span>
+          <p id="delegate-summary-text"></p>
+        </div>
+        <button type="button" id="btn-edit-delegate" class="btn-text">Editar / Quitar</button>
+      </div>
+
+      <!-- Panel de Filtros -->
+      <form id="booking-filter-form" class="card filter-panel">
+        <div class="filter-grid">
+          <div class="form-group">
+            <label for="filter-category">Categoría del objeto</label>
+            <select id="filter-category">
+              <option value="all">Todas las categorías</option>
+              <option value="bicicletas">Bicicletas y movilidad</option>
+              <option value="electrodomesticos">Pequeños electrodomésticos</option>
+              <option value="prendas">Prendas y textil</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="filter-date">Fecha deseada</label>
+            <input type="date" id="filter-date" required>
+          </div>
+
+          <div class="form-group">
+            <label for="filter-time-range">Rango de horas</label>
+            <select id="filter-time-range">
+              <option value="08:00 - 11:00">Mañana (08:00 - 11:00)</option>
+              <option value="11:00 - 14:00">Mediodía (11:00 - 14:00)</option>
+              <option value="14:00 - 17:00" selected>Tarde (14:00 - 17:00)</option>
+              <option value="17:00 - 20:00">Noche (17:00 - 20:00)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="filter-district">Zona distrital</label>
+            <select id="filter-district">
+              <option value="all">Todo el distrito</option>
+              <option value="Norte">Sector Norte</option>
+              <option value="Centro">Sector Centro</option>
+              <option value="Sur">Sector Sur</option>
+            </select>
+          </div>
+
+          <!-- Input de Modelo + Reconocimiento por Foto IA -->
+          <div class="form-group span-2">
+            <label for="filter-model">Modelo del objeto a reparar (texto o foto con IA)</label>
+            <div class="input-with-camera">
+              <input 
+                type="text" 
+                id="filter-model" 
+                placeholder="Ej. Bicicleta Trek Marlin 5, Cafetera Oster, Casaca impermeable...">
+              <label for="v1-photo-input" class="btn-camera" title="Tomar o subir foto para detectar modelo con IA">
+                📷 Identificar con IA
+              </label>
+              <input type="file" id="v1-photo-input" accept="image/*" capture="environment" class="sr-only">
+            </div>
+            <div id="v1-ai-feedback" class="ai-status-msg hidden"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="filter-urgency">Condición de atención</label>
+            <select id="filter-urgency">
+              <option value="standard">Estándar en taller</option>
+              <option value="express">Diagnóstico Express (&lt; 45 min)</option>
+              <option value="pickup">Con recojo a domicilio</option>
+            </select>
+          </div>
+
+          <div class="form-group form-actions">
+            <button type="submit" class="btn-emerald full-width">Buscar talleres disponibles</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Resultados de Talleres -->
+      <div class="results-header">
+        <h2>Talleres disponibles <span id="results-count" class="count-pill">0</span></h2>
+        <span class="hint-text">Selecciona un horario para confirmar tu reserva</span>
+      </div>
+      <div id="workshops-results" class="workshops-grid"></div>
+    </section>
+
+
+    <!-- =========================================================
+         SEGMENTO 2: PRESUPUESTO DE REPARACIÓN CON IA
+    ========================================================== -->
+    <section id="vista-2" class="view-section hidden" role="tabpanel">
+      <!-- Encabezado con controles flotantes de tamaño de texto -->
+      <div class="section-header sticky-header-bar">
+        <div>
+          <h1>Presupuesto inteligente de reparación</h1>
+          <p class="subtitle">Describe la falla o fotografía el objeto para calcular costos estimados y turnos recomendados.</p>
+        </div>
+        <!-- Botones flotantes de accesibilidad tipográfica -->
+        <div class="font-controls" role="group" aria-label="Control de tamaño de texto">
+          <span class="font-label">Texto:</span>
+          <button type="button" id="btn-font-decrease" class="btn-font" aria-label="Achicar tamaño del texto" title="Achicar texto">A-</button>
+          <button type="button" id="btn-font-increase" class="btn-font" aria-label="Agrandar tamaño del texto" title="Agrandar texto">A+</button>
+        </div>
+      </div>
+
+      <div id="scalable-budget-content" class="budget-layout">
+        <!-- Panel de entrada de datos -->
+        <div class="card">
+          <h2>1. Datos del objeto y diagnóstico de falla</h2>
+          <form id="budget-form">
+            <div class="form-group">
+              <label for="v2-model-input">Características o modelo del objeto</label>
+              <div class="input-with-camera">
+                <input 
+                  type="text" 
+                  id="v2-model-input" 
+                  placeholder="Ej. Licuadora Osterizer 600W vaso de vidrio" 
+                  required>
+                <label for="v2-photo-input" class="btn-camera">
+                  📷 Tomar foto
+                </label>
+                <input type="file" id="v2-photo-input" accept="image/*" capture="environment" class="sr-only">
+              </div>
+              <div id="v2-photo-preview" class="photo-chip hidden"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="v2-issue-input">¿Qué está fallando en el objeto?</label>
+              <textarea 
+                id="v2-issue-input" 
+                rows="4" 
+                placeholder="Describe el problema con tus palabras. Ej.: 'El motor suena fuerte pero las cuchillas no giran y huele un poco a quemado' o 'La cadena salta al cambiar de piñón y el freno trasero roza'." 
+                required></textarea>
+            </div>
+
+            <button type="submit" class="btn-emerald full-width">Analizar falla y cotizar con IA</button>
+          </form>
+        </div>
+
+        <!-- Panel de resultados de cotización y sugerencias -->
+        <div id="budget-output" class="card budget-result-card">
+          <div class="empty-state" id="budget-empty">
+            <p>Ingresa los datos o toma una fotografía del objeto averiado para recibir un desglose técnico de reparación, tarifas promedio del distrito y sugerencias de reserva.</p>
+          </div>
+
+          <div id="budget-populated" class="hidden">
+            <div class="ai-diagnosis-box">
+              <span class="badge-navy">Diagnóstico Preliminar IA</span>
+              <h3 id="diag-title">Reparación detectada</h3>
+              <p id="diag-explanation"></p>
+            </div>
+
+            <div class="price-summary">
+              <div>
+                <span class="price-label">Presupuesto estimado</span>
+                <div class="price-value" id="diag-total-price">S/ 0.00</div>
+              </div>
+              <span class="price-note">Incluye mano de obra e insumos base</span>
+            </div>
+
+            <h4>Detalle del presupuesto</h4>
+            <ul id="diag-breakdown" class="breakdown-list"></ul>
+
+            <hr class="divider">
+
+            <h4>Sugerencias de reserva en talleres compatibles</h4>
+            <div id="diag-suggestions" class="suggestions-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- =========================================================
+         SEGMENTO 3: ESCÁNER DE CARACTERÍSTICAS DEL OBJETO
+    ========================================================== -->
+    <section id="vista-3" class="view-section hidden" role="tabpanel">
+      <div class="section-header">
+        <div>
+          <h1>Identificador técnico de objetos</h1>
+          <p class="subtitle">¿Desconoces el modelo, piezas o número de serie? Sube o captura una foto para mapear sus componentes.</p>
+        </div>
+        <div class="scanner-actions">
+          <label for="v3-photo-input" class="btn-emerald">
+            📷 Subir o tomar foto del objeto
+          </label>
+          <input type="file" id="v3-photo-input" accept="image/*" capture="environment" class="sr-only">
+        </div>
+      </div>
+
+      <!-- Selector rápido de demostración para pruebas inmediatas -->
+      <div class="demo-bar">
+        <span>Ejemplos rápidos de escaneo:</span>
+        <button type="button" class="btn-chip active" data-preset="bicicleta">Bicicleta de Montaña</button>
+        <button type="button" class="btn-chip" data-preset="cafetera">Cafetera Espresso</button>
+        <button type="button" class="btn-chip" data-preset="casaca">Casaca Técnica</button>
+      </div>
+
+      <!-- Panel Superior: Esquema Visual / Blueprint con Callouts -->
+      <div class="card blueprint-card">
+        <div class="blueprint-header">
+          <h2 id="v3-object-title">Esquema morfológico: Bicicleta Urbana / MTB Aro 29</h2>
+          <span class="badge-emerald" id="v3-confidence">Precisión IA: 98.4%</span>
+        </div>
+
+        <div class="blueprint-stage">
+          <!-- Contenedor del dibujo técnico SVG generado dinámicamente -->
+          <div id="v3-svg-container" class="svg-canvas" aria-label="Esquema técnico con partes señaladas"></div>
+
+          <!-- Leyenda interactiva de partes físicas -->
+          <div class="parts-legend">
+            <h3>Partes y características físicas detectadas</h3>
+            <p class="hint-text">Haz clic o pasa el cursor sobre una pieza para resaltarla en el gráfico.</p>
+            <ul id="v3-parts-list" class="parts-list"></ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel Inferior: Ficha de Características Técnicas -->
+      <div class="card tech-specs-card">
+        <h2>Ficha de características técnicas</h2>
+        <div id="v3-specs-grid" class="specs-grid"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       MODAL INTELIGENTE: ASIGNAR RECOJO / RESPONSABLE (VISTA 1)
+  ========================================================== -->
+  <div id="delegate-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Asignar recojo o entrega a otra persona</h3>
+        <button type="button" id="btn-close-modal" class="btn-close" aria-label="Cerrar ventana">&times;</button>
+      </div>
+      <p class="modal-desc">
+        Si no puedes acudir personalmente al taller, designa a un tercero de confianza. Le enviaremos el código QR de autorización y alertas en tiempo real si cambia el horario o el diagnóstico.
+      </p>
+      <form id="delegate-form">
+        <div class="form-group">
+          <label for="del-name">Nombre completo del responsable</label>
+          <input type="text" id="del-name" placeholder="Ej. Mariana Torres" required>
+        </div>
+        <div class="form-group">
+          <label for="del-relation">Vínculo o rol</label>
+          <select id="del-relation">
+            <option value="Familiar">Familiar</option>
+            <option value="Amigo/a">Amigo / Vecino</option>
+            <option value="Mensajero autorizado">Mensajero / Motorizado autorizado</option>
+          </select>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="del-phone">Teléfono / WhatsApp</label>
+            <input type="tel" id="del-phone" placeholder="Ej. +51 987 654 321" required>
+          </div>
+          <div class="form-group">
+            <label for="del-email">Correo electrónico</label>
+            <input type="email" id="del-email" placeholder="mariana@ejemplo.com" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="del-scope">Permisos inteligentes de gestión</label>
+          <select id="del-scope">
+            <option value="Entrega y recojo + alertas de horario">Entrega, recojo y alertas de cambios</option>
+            <option value="Solo recojo final con código QR">Solo recojo del objeto reparado</option>
+            <option value="Autorizado a aprobar presupuestos">Entrega, recojo y aprobación de presupuesto</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="btn-cancel-modal" class="btn-outline-navy">Cancelar</button>
+          <button type="submit" class="btn-emerald">Guardar y activar notificaciones</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast de retroalimentación del sistema (Principio HCI de visibilidad) -->
+  <div id="system-toast" class="toast hidden" role="alert"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
